@@ -1,0 +1,97 @@
+ 
+# Question 4.1: Multi-File Log Analyzer & Report Generator
+
+import datetime
+import re
+from collections import Counter
+
+# Generate sample server log file
+log_data = [
+    "2026-12-17 09:00:01 INFO Server started successfully",
+    "2026-12-17 09:01:02 INFO User login successful",
+    "2026-12-17 09:02:03 WARNING High memory usage detected",
+    "2026-12-17 09:03:04 ERROR Database connection failed",
+    "2026-12-17 09:04:05 INFO Request processed successfully",
+    "2026-12-17 09:05:06 INFO User logout successful",
+    "2026-12-17 09:06:07 WARNING Disk space running low",
+    "2026-12-17 09:07:08 ERROR Network connection failed",
+    "2026-12-17 09:08:09 INFO Server running normally",
+    "2026-12-17 09:09:10 INFO Request received successfully",
+    "2026-12-17 09:10:11 WARNING CPU usage is high",
+    "2026-12-17 09:11:12 ERROR File not found",
+    "2026-12-17 09:12:13 INFO User login successful",
+    "2026-12-17 09:13:14 INFO Data saved successfully",
+    "2026-12-17 09:14:15 WARNING Memory usage is high",
+    "2026-12-17 09:15:16 ERROR Server connection failed",
+    "2026-12-17 09:16:17 INFO Request completed successfully",
+    "2026-12-17 09:17:18 INFO Server running normally",
+    "2026-12-17 09:18:19 WARNING Disk space running low",
+    "2026-12-17 09:19:20 ERROR Database connection failed"
+]
+
+# Write mode (w)
+with open("server.log", "w") as file:
+    file.write("\n".join(log_data))
+
+print("Server log file created successfully.")
+
+# Read mode (r)
+with open("server.log", "r") as file:
+    content = file.read()
+
+lines = content.splitlines()
+
+# Count lines, words and characters
+total_lines = len(lines)
+total_words = len(content.split())
+total_characters = len(content)
+
+# Count severity levels
+info_count = sum("INFO" in line for line in lines)
+warning_count = sum("WARNING" in line for line in lines)
+error_count = sum("ERROR" in line for line in lines)
+
+# Extract words and find top 5
+words = re.findall(r'\b[a-zA-Z]+\b', content.lower())
+word_count = Counter(words)
+top_words = word_count.most_common(5)
+
+# Generate report
+report = f"""
+========== SERVER LOG ANALYSIS REPORT ==========
+
+Total Lines       : {total_lines}
+Total Words       : {total_words}
+Total Characters  : {total_characters}
+
+----- SEVERITY LEVELS -----
+
+INFO Count        : {info_count}
+WARNING Count     : {warning_count}
+ERROR Count       : {error_count}
+
+----- TOP 5 FREQUENT WORDS -----
+
+"""
+
+for word, count in top_words:
+    report += f"{word} : {count}\n"
+
+report += "\nReport Generated: " + str(datetime.datetime.now())
+
+# Write report file
+with open("report.txt", "w") as file:
+    file.write(report)
+
+# Append execution timestamp to audit file
+with open("audit.txt", "a") as file:
+    file.write(
+        "\nProgram executed at: "
+        + str(datetime.datetime.now())
+    )
+
+# Display report
+print(report)
+
+print("\nReport saved in report.txt")
+print("Execution timestamp saved in audit.txt")
